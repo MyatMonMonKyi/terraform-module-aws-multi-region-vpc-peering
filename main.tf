@@ -29,7 +29,8 @@ module "customer_profile_vpc" {
 
   public_subnets  = var.customer_profile_vpc_public_subnets
   private_subnets = var.customer_profile_vpc_private_subnets
-
+  enable_nat_gateway = true
+  single_nat_gateway = true //Create only 1 private table and 1 NGW
 }
 
 
@@ -47,7 +48,9 @@ module "account_vpc" {
 
   public_subnets  = var.account_vpc_public_subnets
   private_subnets = var.account_vpc_private_subnets
-  enable_nat_gateway = var.account_vpc_enable_nat_gateway
+  //enable_nat_gateway = var.account_vpc_enable_nat_gateway
+  enable_nat_gateway = true
+  single_nat_gateway = true //Create only 1 private table and 1 NGW
 }
 
 
@@ -65,7 +68,9 @@ module "statement_vpc" {
 
   public_subnets  = var.statement_vpc_public_subnets
   private_subnets = var.statement_vpc_private_subnets
-  enable_nat_gateway = var.statement_vpc_enable_nat_gateway
+  //enable_nat_gateway = var.statement_vpc_enable_nat_gateway
+  enable_nat_gateway = true
+  single_nat_gateway = true //Create only 1 private table and 1 NGW
 }
 
 ################################################################################
