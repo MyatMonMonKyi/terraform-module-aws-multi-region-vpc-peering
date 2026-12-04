@@ -8,25 +8,25 @@ terraform {
 }
 
 provider "aws" { //Add a default provider "aws" block alongside your aliased ones
-  region  = "ap-southeast-1"
+  region = "ap-southeast-1"
   # profile = "aws-master"
 }
 
 provider "aws" {
-  alias   = "singapore"
-  region  = "ap-southeast-1"
+  alias  = "singapore"
+  region = "ap-southeast-1"
   # profile = "aws-master"
 }
 
 provider "aws" {
-  alias   = "tokyo"
-  region  = "ap-northeast-1"
+  alias  = "tokyo"
+  region = "ap-northeast-1"
   # profile = "aws-master"
 }
 
 provider "aws" {
-  alias   = "sydney"
-  region  = "ap-southeast-2"
+  alias  = "sydney"
+  region = "ap-southeast-2"
   # profile = "aws-master"
 }
 

@@ -1,82 +1,82 @@
-################################################################################
-# jumphost_sg
-################################################################################
-variable "jumphost_sg_name" {
-  description = "Name of security group"
-  type        = string
-  default     = ""
-}
+# ################################################################################
+# # jumphost_sg
+# ################################################################################
+# variable "jumphost_sg_name" {
+#   description = "Name of security group"
+#   type        = string
+#   default     = ""
+# }
 
-variable "jumphost_sg_description" {
-  description = "Description of security group"
-  type        = string
-  default     = null
-}
+# variable "jumphost_sg_description" {
+#   description = "Description of security group"
+#   type        = string
+#   default     = null
+# }
 
-################################################################################
-# jumphost_sg_ingress_rules
-################################################################################
+# ################################################################################
+# # jumphost_sg_ingress_rules
+# ################################################################################
 
-variable "jumphost_sg_ingress_rules" {
-  description = "Map of ingress rules to add to the security group"
-  type = map(object({
-    name = optional(string)
+# variable "jumphost_sg_ingress_rules" {
+#   description = "Map of ingress rules to add to the security group"
+#   type = map(object({
+#     name = optional(string)
 
-    cidr_ipv4                    = optional(string)
-    cidr_ipv6                    = optional(string)
-    description                  = optional(string)
-    from_port                    = optional(number)
-    ip_protocol                  = optional(string, "tcp")
-    prefix_list_id               = optional(string)
-    referenced_security_group_id = optional(string)
-    tags                         = optional(map(string), {})
-    to_port                      = optional(number)
-  }))
-  default = {
-    ssh = {
-      cidr_ipv4   = "0.0.0.0/0"
-      description = "Allow SSH Access to jumphost"
-      from_port   = 22
-      to_port     = 22
-      ip_protocol = "tcp"
-    }
-    icmp = {
-      cidr_ipv4   = "0.0.0.0/0"
-      description = "Allow ICMP Access to jumphost"
-      from_port   = 8
-      to_port     = 0
-      ip_protocol = "icmp"
-    }
-  }
-}
+#     cidr_ipv4                    = optional(string)
+#     cidr_ipv6                    = optional(string)
+#     description                  = optional(string)
+#     from_port                    = optional(number)
+#     ip_protocol                  = optional(string, "tcp")
+#     prefix_list_id               = optional(string)
+#     referenced_security_group_id = optional(string)
+#     tags                         = optional(map(string), {})
+#     to_port                      = optional(number)
+#   }))
+#   default = {
+#     ssh = {
+#       cidr_ipv4   = "0.0.0.0/0"
+#       description = "Allow SSH Access to jumphost"
+#       from_port   = 22
+#       to_port     = 22
+#       ip_protocol = "tcp"
+#     }
+#     icmp = {
+#       cidr_ipv4   = "0.0.0.0/0"
+#       description = "Allow ICMP Access to jumphost"
+#       from_port   = 8
+#       to_port     = 0
+#       ip_protocol = "icmp"
+#     }
+#   }
+# }
 
-################################################################################
-# jumphost_sg_egress_rules
-################################################################################
+# ################################################################################
+# # jumphost_sg_egress_rules
+# ################################################################################
 
-variable "jumphost_sg_egress_rules" {
-  description = "Map of egress rules to add to the security group"
-  type = map(object({
-    name = optional(string)
+# variable "jumphost_sg_egress_rules" {
+#   description = "Map of egress rules to add to the security group"
+#   type = map(object({
+#     name = optional(string)
 
-    cidr_ipv4                    = optional(string)
-    cidr_ipv6                    = optional(string)
-    description                  = optional(string)
-    from_port                    = optional(number)
-    ip_protocol                  = optional(string, "tcp")
-    prefix_list_id               = optional(string)
-    referenced_security_group_id = optional(string)
-    tags                         = optional(map(string), {})
-    to_port                      = optional(number)
-  }))
-  default = {
-    all_allow = {
-      cidr_ipv4   = "0.0.0.0/0"
-      description = "Allowing All Outbound Traffic"
-      ip_protocol = "-1"
-    }
-  }
-}
+#     cidr_ipv4                    = optional(string)
+#     cidr_ipv6                    = optional(string)
+#     description                  = optional(string)
+#     from_port                    = optional(number)
+#     ip_protocol                  = optional(string, "tcp")
+#     prefix_list_id               = optional(string)
+#     referenced_security_group_id = optional(string)
+#     tags                         = optional(map(string), {})
+#     to_port                      = optional(number)
+#   }))
+#   default = {
+#     all_allow = {
+#       cidr_ipv4   = "0.0.0.0/0"
+#       description = "Allowing All Outbound Traffic"
+#       ip_protocol = "-1"
+#     }
+#   }
+# }
 
 ################################################################################
 # internet_alb_sg
@@ -208,20 +208,20 @@ locals {
         ip_protocol                  = "tcp"
         referenced_security_group_id = module.internet_alb_sg.id
       }
-      ssh_rom_jumphost = {
-        description                  = "Allow SSH from Jumphost"
-        from_port                    = 22
-        to_port                      = 22
-        ip_protocol                  = "tcp"
-        referenced_security_group_id = module.jumphost_sg.id
-      }
-      icmp_from_jumphost = {
-        description                  = "Allow ICMP from Jumphost"
-        from_port                    = 8
-        to_port                      = 0
-        ip_protocol                  = "icmp"
-        referenced_security_group_id = module.jumphost_sg.id
-      }
+      # ssh_rom_jumphost = {
+      #   description                  = "Allow SSH from Jumphost"
+      #   from_port                    = 22
+      #   to_port                      = 22
+      #   ip_protocol                  = "tcp"
+      #   referenced_security_group_id = module.jumphost_sg.id
+      # }
+      # icmp_from_jumphost = {
+      #   description                  = "Allow ICMP from Jumphost"
+      #   from_port                    = 8
+      #   to_port                      = 0
+      #   ip_protocol                  = "icmp"
+      #   referenced_security_group_id = module.jumphost_sg.id
+      # }
     }
   )
 }

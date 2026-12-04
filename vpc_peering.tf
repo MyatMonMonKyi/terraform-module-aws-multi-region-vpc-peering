@@ -48,9 +48,9 @@ resource "aws_vpc_peering_connection_options" "accepter" {
 ################################################################################
 # Attaching vpc peering route to subnet1 for each private cidr block 
 
-resource "aws_route" "profile_vpc_account_vpc_route" { 
-  provider                  = aws.singapore
-  count                     = length(module.customer_profile_vpc.private_route_table_ids)
+resource "aws_route" "profile_vpc_account_vpc_route" {
+  provider = aws.singapore
+  count    = length(module.customer_profile_vpc.private_route_table_ids)
 
   route_table_id            = module.customer_profile_vpc.private_route_table_ids[count.index]
   destination_cidr_block    = module.account_vpc.private_subnets_cidr_blocks[count.index]
@@ -58,8 +58,8 @@ resource "aws_route" "profile_vpc_account_vpc_route" {
 }
 
 resource "aws_route" "account_vpc_profile_vpc_route" {
-  provider                  = aws.tokyo
-  count                     = length(module.account_vpc.private_route_table_ids)
+  provider = aws.tokyo
+  count    = length(module.account_vpc.private_route_table_ids)
 
   route_table_id            = module.account_vpc.private_route_table_ids[count.index]
   destination_cidr_block    = module.customer_profile_vpc.private_subnets_cidr_blocks[count.index]
@@ -120,8 +120,8 @@ resource "aws_vpc_peering_connection_options" "accepter_statement" {
 # Attaching vpc peering route to subnet1 for each private cidr block 
 
 resource "aws_route" "account_vpc_statement_vpc_route" {
-  provider                  = aws.tokyo
-  count                     = length(module.account_vpc.private_route_table_ids)
+  provider = aws.tokyo
+  count    = length(module.account_vpc.private_route_table_ids)
 
   route_table_id            = module.account_vpc.private_route_table_ids[count.index]
   destination_cidr_block    = module.statement_vpc.private_subnets_cidr_blocks[count.index]
@@ -129,9 +129,9 @@ resource "aws_route" "account_vpc_statement_vpc_route" {
 }
 
 resource "aws_route" "statement_vpc_account_vpc_route" {
-  provider                  = aws.sydney
-  count                     = length(module.statement_vpc.private_route_table_ids)
-  
+  provider = aws.sydney
+  count    = length(module.statement_vpc.private_route_table_ids)
+
   route_table_id            = module.statement_vpc.private_route_table_ids[count.index]
   destination_cidr_block    = module.account_vpc.private_subnets_cidr_blocks[count.index]
   vpc_peering_connection_id = aws_vpc_peering_connection.account_statement_peering.id

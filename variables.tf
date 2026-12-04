@@ -109,5 +109,68 @@ variable "statement_vpc_enable_nat_gateway" {
   default     = true
 }
 
+################################################################################
+# customer_profile_instance
+################################################################################
 
-# 
+variable "customer_profile_ec2_name" {
+  description = "Name to be used on EC2 instance created"
+  type        = string
+  default     = ""
+}
+
+variable "customer_profile_ec2_listen_addr" {
+  description = "Listen Address of EC2"
+  type        = string
+  default     = "0.0.0.0:9090"
+}
+
+variable "customer_profile_ec2_message" {
+  description = "Message of EC2"
+  type        = string
+  default     = "HelloCloudBank | Retail Banking | Customer Profile Instance"
+}
+
+################################################################################
+# account_instance
+################################################################################
+
+variable "account_ec2_name" {
+  description = "Name to be used on EC2 instance created"
+  type        = string
+  default     = ""
+}
+
+variable "account_ec2_listen_addr" {
+  description = "Listen Address of EC2"
+  type        = string
+  default     = "0.0.0.0:9091"
+}
+
+variable "account_ec2_message" {
+  description = "Message of EC2"
+  type        = string
+  default     = "HelloCloudBank | Retail Banking | Account Instance"
+}
+
+################################################################################
+# statement_instance
+################################################################################
+
+variable "statement_ec2_name" {
+  description = "Name to be used on EC2 instance created"
+  type        = string
+  default     = ""
+}
+
+variable "statement_ec2_listen_addr" {
+  description = "Listen Address of EC2"
+  type        = string
+  default     = "0.0.0.0:9092"
+}
+
+variable "statement_ec2_message" {
+  description = "Message of EC2"
+  type        = string
+  default     = "HelloCloudBank | Retail Banking | Statement Instance"
+}

@@ -27,8 +27,8 @@ module "customer_profile_vpc" {
   cidr = var.customer_profile_vpc_cidr
   azs  = var.customer_profile_vpc_azs
 
-  public_subnets  = var.customer_profile_vpc_public_subnets
-  private_subnets = var.customer_profile_vpc_private_subnets
+  public_subnets     = var.customer_profile_vpc_public_subnets
+  private_subnets    = var.customer_profile_vpc_private_subnets
   enable_nat_gateway = true
   single_nat_gateway = true //Create only 1 private table and 1 NGW
 }
@@ -77,19 +77,19 @@ module "statement_vpc" {
 # security group
 ################################################################################
 
-module "jumphost_sg" {
-  source  = "terraform-aws-modules/security-group/aws"
-  version = "6.0.0"
+# module "jumphost_sg" {
+#   source  = "terraform-aws-modules/security-group/aws"
+#   version = "6.0.0"
 
-  name          = var.jumphost_sg_name
-  description   = var.jumphost_sg_description
-  vpc_id        = module.customer_profile_vpc.vpc_id
-  ingress_rules = var.jumphost_sg_ingress_rules
-  egress_rules  = var.jumphost_sg_egress_rules
-  tags = {
-    Name = var.jumphost_sg_name
-  }
-}
+#   name          = var.jumphost_sg_name
+#   description   = var.jumphost_sg_description
+#   vpc_id        = module.customer_profile_vpc.vpc_id
+#   ingress_rules = var.jumphost_sg_ingress_rules
+#   egress_rules  = var.jumphost_sg_egress_rules
+#   tags = {
+#     Name = var.jumphost_sg_name
+#   }
+# }
 
 
 module "internet_alb_sg" {
@@ -178,4 +178,90 @@ module "statement_sg" {
   tags = {
     Name = var.statement_sg_name
   }
+}
+
+################################################################################
+# ec2
+################################################################################
+module "customer_profile_ec2" {
+  source  = "terraform-aws-modules/ec2-instance/aws"
+  version = "6.4.1"
+  providers = {
+    aws = aws.singapore
+  }
+  name                   = var.customer_profile_ec2_name
+  ami                    = data.aws_ami.customer_profile_ami.id
+  iam_instance_profile   = aws_iam_instance_profile.session_manager_profile.name
+  vpc_security_group_ids = [module.profile_sg.id]
+  subnet_id              = module.customer_profile_vpc.private_subnets[0]
+  create_security_group  = false
+  # user_data_replace_on_change = true
+
+  user_data = templatefile("${path.module}/templates/customer_profile.sh.tftpl", {
+    instance_name = var.customer_profile_ec2_name
+    listen_addr   = var.customer_profile_ec2_listen_addr
+    message       = var.customer_profile_ec2_message
+    ///////////////////////////////////////////////////////
+    upstream_url = ""
+    # upstream_url  = "http://${aws_route53_record.account_internal.fqdn}:${var.account_service_port}"
+  })
+}
+
+module "account_ec2" {
+  source  = "terraform-aws-modules/ec2-instance/aws"
+  version = "6.4.1"
+  providers = {
+    aws = aws.tokyo
+  }
+  name                   = var.account_ec2_name
+  ami                    = data.aws_ami.account_ami.id
+  iam_instance_profile   = aws_iam_instance_profile.session_manager_profile.name
+  # key_name               = aws_key_pair.private_ec2_keypair.key_name 
+  vpc_security_group_ids = [module.account_sg.id]
+  subnet_id              = module.account_vpc.private_subnets[0]
+  create_security_group  = false
+  # user_data_replace_on_change = true
+
+  user_data = templatefile("${path.module}/templates/account.sh.tftpl", {
+    instance_name = var.account_ec2_name
+    listen_addr   = var.account_ec2_listen_addr
+    message       = var.account_ec2_message
+    ///////////////////////////////////////////////////////
+    upstream_url = ""
+    # upstream_url  = "http://${aws_route53_record.account_internal.fqdn}:${var.account_service_port}"
+
+  })
+
+  depends_on = [
+      aws_iam_instance_profile.session_manager_profile 
+  ]
+}
+
+module "statement_ec2" {
+  source  = "terraform-aws-modules/ec2-instance/aws"
+  version = "6.4.1"
+  providers = {
+    aws = aws.sydney
+  }
+  name                   = var.statement_ec2_name
+  ami                    = data.aws_ami.statement_ami.id
+  iam_instance_profile   = aws_iam_instance_profile.session_manager_profile.name
+  # key_name               = aws_key_pair.private_ec2_keypair.key_name 
+  vpc_security_group_ids = [module.statement_sg.id]
+  subnet_id              = module.statement_vpc.private_subnets[0]
+  create_security_group  = false
+  #user_data_replace_on_change = true
+
+  user_data = templatefile("${path.module}/templates/statement.sh.tftpl", {
+    instance_name = var.statement_ec2_name
+    listen_addr   = var.statement_ec2_listen_addr
+    message       = var.statement_ec2_message
+    ///////////////////////////////////////////////////////
+    upstream_url = ""
+    # upstream_url  = "http://${aws_route53_record.statement_internal.fqdn}:${var.statement_service_port}"
+  })
+
+  depends_on = [ 
+    aws_iam_instance_profile.session_manager_profile 
+  ]
 }

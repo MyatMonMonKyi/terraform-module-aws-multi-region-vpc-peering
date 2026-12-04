@@ -54,6 +54,21 @@ ap-southeast-2: ami-0d8d2a7b82f875076
 ap-southeast-1: ami-082e604b0de8e7dc2
 ```
 
+
+## EC2
+
+To put region when ssm start-session EC2 at the non-default region
+
+``` 
+aws ssm start-session --target i-060887ad13543e778 --region ap-northeast-1
+```
+
+## Core Command 
+
+```
+sudo -u ubuntu -i
+```
+
 ## References
 
 https://registry.terraform.io/browse/modules
