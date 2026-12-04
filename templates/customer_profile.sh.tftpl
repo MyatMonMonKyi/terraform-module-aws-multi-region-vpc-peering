@@ -1,0 +1,38 @@
+################################################################################
+# Create systemd service of customer profile instance
+################################################################################
+
+#!/bin/bash
+set -e
+
+# Create the systemd service
+
+cat <<'EOF' > /etc/systemd/system/customer-profile.service
+[Unit]
+Description=${instance_name}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+Environment="LISTEN_ADDR=${listen_addr}"
+Environment="NAME=${instance_name}"
+Environment="MESSAGE=${message}"
+Environment="UPSTREAM_URIS=${upstream_url}"
+ExecStart=/home/ubuntu/fake-service
+
+User=ubuntu
+Group=ubuntu
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable customer-profile.service
+systemctl start customer-profile.service
+
