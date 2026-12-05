@@ -562,11 +562,11 @@ locals {
         from_port                    = 9092
         to_port                      = 9092
         ip_protocol                  = "tcp"
-        referenced_security_group_id = module.statement_sg.id
+        referenced_security_group_id = module.statement_alb_sg.id
       }
       ssh_from_account = {
         description = "Allow SSH from Account subnet1"
-        cidr_ipv4   = module.customer_profile_vpc.private_subnets_cidr_blocks[0]
+        cidr_ipv4   = module.account_vpc.private_subnets_cidr_blocks[0]
         ip_protocol = "tcp"
         from_port   = 22
         to_port     = 22

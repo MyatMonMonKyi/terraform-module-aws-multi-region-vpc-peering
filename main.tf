@@ -202,8 +202,8 @@ module "customer_profile_ec2" {
     listen_addr   = var.customer_profile_ec2_listen_addr
     message       = var.customer_profile_ec2_message
     ///////////////////////////////////////////////////////
-    upstream_url = ""
-    # upstream_url  = "http://${aws_route53_record.account_internal.fqdn}:${var.account_service_port}"
+    # upstream_url = ""
+    upstream_url  = "http://account.${local.route53_private_zone_name}"
   })
 }
 
@@ -227,9 +227,8 @@ module "account_ec2" {
     listen_addr   = var.account_ec2_listen_addr
     message       = var.account_ec2_message
     ///////////////////////////////////////////////////////
-    upstream_url = ""
-    # upstream_url  = "http://${aws_route53_record.account_internal.fqdn}:${var.account_service_port}"
-
+    # upstream_url = ""
+    upstream_url  = "http://statement.${local.route53_private_zone_name}"
   })
 
   depends_on = [
@@ -258,10 +257,135 @@ module "statement_ec2" {
     message       = var.statement_ec2_message
     ///////////////////////////////////////////////////////
     upstream_url = ""
-    # upstream_url  = "http://${aws_route53_record.statement_internal.fqdn}:${var.statement_service_port}"
-  })
+    }
+  )
 
   depends_on = [ 
     aws_iam_instance_profile.session_manager_profile 
   ]
+}
+
+################################################################################
+# ALB
+################################################################################
+
+module "internet_alb" {
+  source  = "terraform-aws-modules/alb/aws"
+  version = "10.5.1"
+
+  providers = {
+    aws = aws.singapore
+  }
+
+  name = "internet-alb"
+  # load_balancer_type         = "application"
+  internal              = false
+  vpc_id                = module.customer_profile_vpc.vpc_id
+  subnets               = module.customer_profile_vpc.public_subnets
+  create_security_group = false
+  security_groups       = [module.internet_alb_sg.id]
+  # drop_invalid_header_fields = true
+  # enable_http2               = true
+  enable_deletion_protection = false
+
+  listeners     = local.internet_alb_listeners
+  target_groups = local.internet_alb_target_groups
+
+  # depends_on = [
+  #   aws_route.customer_to_account_subnet_1,
+  #   aws_route.customer_to_account_subnet_2,
+  #   aws_route.account_to_customer_subnet_1,
+  #   aws_route.account_to_customer_subnet_2,
+  #   aws_route.account_to_statement_subnet_1,
+  #   aws_route.account_to_statement_subnet_2,
+  #   aws_route.statement_to_account_subnet_1,
+  #   aws_route.statement_to_account_subnet_2,
+  # ]
+}
+
+module "account_alb" {
+  source  = "terraform-aws-modules/alb/aws"
+  version = "10.5.1"
+
+  providers = {
+    aws = aws.tokyo
+  }
+
+  name = "account-alb"
+  # load_balancer_type         = "application"
+  internal              = true
+  vpc_id                = module.account_vpc.vpc_id
+  subnets               = module.account_vpc.private_subnets
+  create_security_group = false
+  security_groups       = [module.account_alb_sg.id]
+  # drop_invalid_header_fields = true
+  # enable_http2               = true
+  enable_deletion_protection = false
+
+  listeners     = local.account_alb_listeners
+  target_groups = local.account_alb_target_groups
+
+  # depends_on = [
+  #   aws_route.customer_to_account_subnet_1,
+  #   aws_route.customer_to_account_subnet_2,
+  #   aws_route.account_to_customer_subnet_1,
+  #   aws_route.account_to_customer_subnet_2,
+  #   aws_route.account_to_statement_subnet_1,
+  #   aws_route.account_to_statement_subnet_2,
+  #   aws_route.statement_to_account_subnet_1,
+  #   aws_route.statement_to_account_subnet_2,
+  # ]
+}
+
+module "statement_alb" {
+  source  = "terraform-aws-modules/alb/aws"
+  version = "10.5.1"
+
+  providers = {
+    aws = aws.sydney
+  }
+
+  name = "statement-alb"
+  # load_balancer_type         = "application"
+  internal              = true
+  vpc_id                = module.statement_vpc.vpc_id
+  subnets               = module.statement_vpc.private_subnets
+  create_security_group = false
+  security_groups       = [module.statement_alb_sg.id]
+  # drop_invalid_header_fields = true
+  # enable_http2               = true
+  enable_deletion_protection = false
+
+  listeners     = local.statement_alb_listeners
+  target_groups = local.statement_alb_target_groups
+
+  # depends_on = [
+  #   aws_route.customer_to_account_subnet_1,
+  #   aws_route.customer_to_account_subnet_2,
+  #   aws_route.account_to_customer_subnet_1,
+  #   aws_route.account_to_customer_subnet_2,
+  #   aws_route.account_to_statement_subnet_1,
+  #   aws_route.account_to_statement_subnet_2,
+  #   aws_route.statement_to_account_subnet_1,
+  #   aws_route.statement_to_account_subnet_2,
+  # ]
+}
+
+
+################################################################################
+# route53_private_zone
+################################################################################
+
+module "route53_private_zone" {
+  source  = "terraform-aws-modules/route53/aws"
+  version = "6.5.1"
+
+  providers = {
+    aws = aws.singapore
+  }
+
+  name    = local.route53_private_zone_name
+  comment = var.route53_private_zone_comment
+  vpc     = local.route53_private_zone_vpcs
+  records = local.route53_private_zone_records
 }

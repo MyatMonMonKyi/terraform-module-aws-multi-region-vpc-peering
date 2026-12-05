@@ -57,17 +57,34 @@ ap-southeast-1: ami-082e604b0de8e7dc2
 
 ## EC2
 
-To put region when ssm start-session EC2 at the non-default region
+```
+# Check whether instances in mentioned regions have checked in yet:
+aws ssm describe-instance-information --region xxxx
 
-``` 
-aws ssm start-session --target i-060887ad13543e778 --region ap-northeast-1
+
+# Start sesssion of EC2 at the non-default region:
+aws ssm start-session --target i-xxx --region xxx
 ```
 
 ## Core Command 
 
 ```
+# 1.Change user without changing the interactive shell:
 sudo -u ubuntu -i
 ```
+## Clean Up
+- Deregister AMI & Snapshot
+```
+# Query AMI 
+aws ec2 describe-images --owners self --query 'Images[*].[ImageId,Name,BlockDeviceMappings[*].Ebs.SnapshotId]' --output table
+
+# Deregister AMI & Snapshot
+aws ec2 deregister-image --image-id ami-xxxxxxxx && \
+aws ec2 delete-snapshot --snapshot-id snap-yyyyyyyy 
+```
+
+## Record
+![Architecture diagram](assets/Record_1.png)
 
 ## References
 

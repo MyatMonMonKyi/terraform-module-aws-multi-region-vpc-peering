@@ -24,7 +24,7 @@ data "aws_ami" "customer_profile_ami" {
 }
 
 data "aws_ami" "account_ami" {
-  region = "ap-northeast-1"
+  region      = "ap-northeast-1"
   most_recent = true
   owners      = ["735551729366"]
 
@@ -50,7 +50,7 @@ data "aws_ami" "account_ami" {
 }
 
 data "aws_ami" "statement_ami" {
-  region = "ap-southeast-2"
+  region      = "ap-southeast-2"
   most_recent = true
   owners      = ["735551729366"]
 
@@ -73,4 +73,16 @@ data "aws_ami" "statement_ami" {
     name   = "state"
     values = ["available"]
   }
+}
+
+data "aws_region" "singapore" {
+  provider = aws.singapore
+}
+
+data "aws_region" "tokyo" {
+  provider = aws.tokyo
+}
+
+data "aws_region" "sydney" {
+  provider = aws.sydney
 }
